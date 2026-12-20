@@ -48,7 +48,7 @@ class CarSimulation:
         for genome, is_elite in population:
             # Arany = elit túlélő, Kékeszöld = új/mutált utód
             color = (255, 193, 7) if is_elite else (66, 165, 245)
-            car = Car(self.space, start_pos=(160, 330), genome=genome, color=color, is_elite=is_elite)
+            car = Car(self.space, start_pos=(160, 310), genome=genome, color=color, is_elite=is_elite)
             self.cars.append(car)
 
     def run_evolution_visual(self, pop_size: int = 20, max_gen_time: float = 35.0, width: int = 1100, height: int = 620):
@@ -63,7 +63,6 @@ class CarSimulation:
         speed_multiplier = 1
         dt = 1 / 60
 
-        # 1. generáció: teljesen véletlen populáció
         population = [(random_genome(), False) for _ in range(pop_size)]
         self.spawn_population(population)
 
@@ -81,12 +80,10 @@ class CarSimulation:
                     if event.key == pygame.K_ESCAPE:
                         running = False
                     elif event.key == pygame.K_SPACE:
-                        # Sebesség váltása: 1x -> 3x -> 8x -> 1x
                         speed_multiplier = {1: 3, 3: 8, 8: 1}[speed_multiplier]
                     elif event.key == pygame.K_n:
                         force_next_gen = True
 
-            # Fizika léptetése (gyorsításnál több lépés képkockánként)
             for _ in range(speed_multiplier):
                 self.space.step(dt)
                 gen_time += dt
@@ -95,7 +92,6 @@ class CarSimulation:
 
                 alive_cars = [c for c in self.cars if c.alive]
                 if not alive_cars or gen_time >= max_gen_time or force_next_gen:
-                    # Generáció lezárása és kiértékelése
                     scored = [(c.max_distance, c.genome) for c in self.cars]
                     gen_best = max(d for d, _ in scored)
                     if gen_best > best_ever:
@@ -136,33 +132,43 @@ class CarSimulation:
             if -50 < sx < screen.get_width() + 50:
                 pygame.draw.line(screen, (45, 52, 65), (sx, 0), (sx, screen.get_height()), 1)
 
-        # Rekordvonal (zöld szaggatott helyett függőleges zöld jelzővonal)
+        # Rekordvonal (zöld)
         if best_ever > 0:
             record_x = (160 + best_ever) - cam_x
             if -20 < record_x < screen.get_width() + 20:
                 pygame.draw.line(screen, (76, 175, 80), (record_x, 0), (record_x, screen.get_height()), 2)
 
-        # Élő autók kirajzolása (előbb a simák, utána az elit arany autók, hogy látszódjanak)
+        # Élő autók kirajzolása (előbb a simák, utána az elit arany autók)
         alive_cars = [c for c in self.cars if c.alive]
         alive_cars.sort(key=lambda c: c.is_elite)
 
         for car in alive_cars:
-            verts = [
-                (v.x - cam_x, v.y)
-                for v in (car.chassis_body.local_to_world(p) for p in car.chassis_shape.get_vertices())
-            ]
-            pygame.draw.polygon(screen, car.color, verts)
-            pygame.draw.polygon(screen, (255, 255, 255), verts, 2 if car.is_elite else 1)
+            for idx, shape in enumerate(car.chassis_shapes):
+                verts = [
+                    (v.x - cam_x, v.y)
+                    for v in (car.chassis_body.local_to_world(p) for p in shape.get_vertices())
+                ]
+                fill_color = car.color if idx == 0 else tuple(min(255, c + 35) for c in car.color)
+                pygame.draw.polygon(screen, fill_color, verts)
+                pygame.draw.polygon(screen, (255, 255, 255), verts, 2 if car.is_elite else 1)
 
             for wheel_body, wheel_shape in car.wheels:
                 cx = int(wheel_body.position.x - cam_x)
                 cy = int(wheel_body.position.y)
-                r = int(wheel_shape.radius)
-                pygame.draw.circle(screen, (55, 62, 75), (cx, cy), r)
-                pygame.draw.circle(screen, (220, 225, 235), (cx, cy), r, 2)
 
-                spoke = wheel_body.local_to_world((r, 0))
-                pygame.draw.line(screen, (255, 193, 7), (cx, cy), (int(spoke.x - cam_x), int(spoke.y)), 2)
+                if isinstance(wheel_shape, pymunk.Circle):
+                    r = int(wheel_shape.radius)
+                    pygame.draw.circle(screen, (55, 62, 75), (cx, cy), r)
+                    pygame.draw.circle(screen, (220, 225, 235), (cx, cy), r, 2)
+                    spoke = wheel_body.local_to_world((r, 0))
+                    pygame.draw.line(screen, (255, 193, 7), (cx, cy), (int(spoke.x - cam_x), int(spoke.y)), 2)
+                else:
+                    w_verts = [
+                        (v.x - cam_x, v.y)
+                        for v in (wheel_body.local_to_world(p) for p in wheel_shape.get_vertices())
+                    ]
+                    pygame.draw.polygon(screen, (70, 78, 95), w_verts)
+                    pygame.draw.polygon(screen, (255, 193, 7), w_verts, 2)
 
         # HUD
         hud_line1 = f"Gen: {generation}  |  Elo: {alive_count}/{pop_size}  |  Aktualis: {int(current_best)} px  |  Rekord: {int(best_ever)} px"
