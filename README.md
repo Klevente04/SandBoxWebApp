@@ -1,30 +1,24 @@
-# Telefonkönyv Webalkalmazás (Full-Stack Phonebook App)
+# SandBox Webalkalmazás (Full-Stack Project Hub)
 
-A program egy egyszerű telefonkönyv megvalósítása mind front end és backend téren.
-A telefonkönyv egy listát tartalmaz az ügyfelekről. Ezt a listát lehet módosítani alapvető CRUD-módszerekkel.
-Az ügyfélről mentett információk:
-* **Teljes Név**
-* **Telefonszám**
-* **Lakhely** (város)
+Ez a projekt egy közös keretrendszer (sandbox), amely több kisebb, egymástól független webes projektet és kísérletet fog össze egyetlen egységes felületen. Az alkalmazás egy központi **Kezdőlapról** indul, ahonnan a különböző modulok elérhetők, és beépített többnyelvű (magyar / angol) támogatással rendelkezik.
 
 ## Használt Technológiák
-* **Frontend:** Vue.js, HTML, CSS, JavaScript, Axios
+* **Frontend:** Vue 3, Vue Router, Vue I18n, Axios, PrimeIcons, HTML, CSS, JavaScript
 * **Backend:** Java 21, Spring Boot, Spring Data JPA, Hibernate
 * **Adatbázis:** MySQL
 * **Architektúra:** RESTful API
 
-## Főbb Funkciók
-* **Teljes körű CRUD műveletek:** Új ügyfelek rögzítése, meglévők szerkesztése, listázása és törlése.
-* **Valós idejű keresés:** Dinamikus keresőmező, amely gépelés közben azonnal szűri a listát az ügyfelek neve alapján.
-* **Adatvalidáció:** Csak előre megadott séma alapján lehet értékeket megadni, főleg telefonszám esetén.
-* **vCard (.vcf) Exportálás:** Az ügyfelek adatai a módosítás fülön belül letölthetők, amelyek importálhatóak mobiltelefonokba.
+## Projektek / Modulok
+* **Kezdőlap (Home Page):** Központi választófelület a modulok közötti navigációhoz, lebegő navigációs és nyelvváltó gombokkal.
+* **Telefonkönyv (CRUD):** Az első elkészült modul, amely egy teljes körű CRUD-alapú ügyfélkezelő (listázás, valós idejű keresés, hozzáadás, módosítás, törlés, validáció és `.vcf` vCard export).
+* **További modulok:** Folyamatban (pl. PDF anonimizáló, 2D AI autó evolúció szimuláció).
 
 ## Képek
-### Kép a listáról
-<img src="./screenshots/listinfo.png" height="400" alt="A telefonkönyv felülete">
+### Kezdőlap (Home Page)
+<img src="./screenshots/home.png" height="300" alt="A kezdőlap felülete">
 
-### Kép a módosításról
-<img src="./screenshots/modinfo.png" height="400" alt="A telefonkönyv felülete">
+### Telefonkönyv modul
+<img src="./screenshots/phonebook.png" height="300" alt="A telefonkönyv felülete">
 
 ---
 # Futtatás
@@ -38,7 +32,7 @@ Mielőtt bármilyen módon elindítaná az alkalmazást, a számítógépen futn
 1. Indítson el egy helyi MySQL szervert (pl. XAMPP, WAMP, vagy natív MySQL).
 2. Nyissa meg a phpMyAdmin-t.
 3. Hozzon létre egy teljesen üres adatbázist **`phonebook_db`** néven.
-4. A táblákat (`contacts`) és a tesztadatokat a Spring Boot automatikusan létrehozza a legelső indításkor.
+4. A táblákat (`contacts`) a Spring Boot automatikusan létrehozza a legelső indításkor.
 
 ---
 
@@ -61,7 +55,11 @@ Ha szeretné módosítani a kódot, a Frontend-et és a Backend-et külön-kül�
 ### Backend (Spring Boot) indítása
 1. Nyissa meg a projektet egy Java IDE-ben (pl. IntelliJ IDEA, VS Code, Eclipse).
 2. Ellenőrizze az `application.properties` tartalmát.
-3. Indítsa el a projektet az IDE-ből (vagy használja a `.\mvnw spring-boot:run` parancsot).
+3. Indítsa el a projektet az IDE-ből, vagy parancssorból:
+```bash
+.\mvnw spring-boot:run
+```
+2. Telep
 4. A szerver a `8080`-as porton indul el.
 
 ### Frontend (Vue.js) indítása
