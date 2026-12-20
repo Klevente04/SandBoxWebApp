@@ -1,25 +1,38 @@
 import pymunk
 
 DEFAULT_GENOME = {
-    "chassis_width": 100,
-    "chassis_height": 28,
-    "wheel_radius_back": 22,
-    "wheel_radius_front": 20,
-    "suspension_length": 35,
-    "stiffness": 700,
-    "damping": 50,
-    "motor_speed": 14.0,     # rad/s (pozitív = jobbra gurul)
-    "max_torque": 250_000,   # motor nyomatéka
+    "chassis_width": 100.0,
+    "chassis_height": 28.0,
+    "wheel_radius_back": 22.0,
+    "wheel_radius_front": 20.0,
+    "suspension_length": 35.0,
+    "stiffness": 700.0,
+    "damping": 50.0,
+    "motor_speed": 14.0,
+    "max_torque": 250_000.0,
 }
 
 
 class Car:
-    def __init__(self, space: pymunk.Space, start_pos: tuple[float, float], genome: dict | None = None, color=(76, 175, 80)):
+    def __init__(
+        self,
+        space: pymunk.Space,
+        start_pos: tuple[float, float],
+        genome: dict | None = None,
+        color=(76, 175, 80),
+        is_elite: bool = False,
+    ):
         self.space = space
         self.genome = {**DEFAULT_GENOME, **(genome or {})}
         self.color = color
+        self.is_elite = is_elite
         self.wheels = []
         self.constraints = []
+
+        self.start_x = start_pos[0]
+        self.alive = True
+        self.max_distance = 0.0
+        self.time_since_progress = 0.0
 
         car_filter = pymunk.ShapeFilter(group=1)
 
@@ -27,7 +40,7 @@ class Car:
         w = self.genome["chassis_width"]
         h = self.genome["chassis_height"]
 
-        # Alváz (Chassis)
+        # 1. Alváz
         chassis_mass = 10.0
         chassis_moment = pymunk.moment_for_box(chassis_mass, (w, h))
         self.chassis_body = pymunk.Body(chassis_mass, chassis_moment)
@@ -38,12 +51,11 @@ class Car:
         self.chassis_shape.filter = car_filter
         self.space.add(self.chassis_body, self.chassis_shape)
 
-        # 2. Hátsó és első kerék + rugózás + motor
+        # 2. Kerekek, rugózás, motor
         wheel_specs = [
             (-w * 0.38, self.genome["wheel_radius_back"]),
             (w * 0.38, self.genome["wheel_radius_front"]),
         ]
-
         susp_len = self.genome["suspension_length"]
 
         for offset_x, radius in wheel_specs:
@@ -58,7 +70,6 @@ class Car:
             self.space.add(wheel_body, wheel_shape)
             self.wheels.append((wheel_body, wheel_shape))
 
-            # Sín (GrooveJoint): csak függőlegesen engedi rugózni a kereket
             groove = pymunk.GrooveJoint(
                 self.chassis_body,
                 wheel_body,
@@ -66,8 +77,6 @@ class Car:
                 (offset_x, susp_len + 15),
                 (0, 0),
             )
-
-            # Rugó + lengéscsillapító
             spring = pymunk.DampedSpring(
                 self.chassis_body,
                 wheel_body,
@@ -77,8 +86,6 @@ class Car:
                 stiffness=self.genome["stiffness"],
                 damping=self.genome["damping"],
             )
-
-            # Motor (a wheel -> chassis sorrend miatt a pozitív sebesség jobbra hajt)
             motor = pymunk.SimpleMotor(wheel_body, self.chassis_body, self.genome["motor_speed"])
             motor.max_force = self.genome["max_torque"]
 
@@ -87,10 +94,35 @@ class Car:
 
     @property
     def distance(self) -> float:
-        return self.chassis_body.position.x
+        return self.chassis_body.position.x - self.start_x
+
+    def update_progress(self, dt: float, timeout: float = 3.5):
+        """Ha az autó 'timeout' másodpercig nem jut előrébb, kiesik."""
+        if not self.alive:
+            return
+
+        current_dist = self.distance
+        if current_dist > self.max_distance + 6.0:
+            self.max_distance = current_dist
+            self.time_since_progress = 0.0
+        else:
+            self.time_since_progress += dt
+
+        # Kiesik, ha beragadt/felborult vagy leesett a pályáról
+        if self.time_since_progress >= timeout or self.chassis_body.position.y > 1200:
+            self.kill()
+
+    def kill(self):
+        """Kiesett autó eltávolítása a fizikai térből."""
+        if not self.alive:
+            return
+        self.alive = False
+        self.space.remove(*self.constraints)
+        self.space.remove(self.chassis_body, self.chassis_shape)
+        for wheel_body, wheel_shape in self.wheels:
+            self.space.remove(wheel_body, wheel_shape)
 
     def get_state(self) -> dict:
-        """Képkocka állapotának kiolvasása (később a Vue JSON visszajátszáshoz)."""
         return {
             "chassis": {
                 "x": round(self.chassis_body.position.x, 1),

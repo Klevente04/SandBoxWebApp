@@ -1,11 +1,9 @@
 from src.simulation import CarSimulation
-from src.car import DEFAULT_GENOME
 
 
 def main():
     sim = CarSimulation(seed=42)
-    sim.spawn_car(genome=DEFAULT_GENOME)
-    sim.run_visual()
+    sim.run_evolution_visual(pop_size=20)
 
 
 if __name__ == "__main__":
