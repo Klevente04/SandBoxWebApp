@@ -10,10 +10,10 @@
 	</parent>
 	<groupId>com.example</groupId>
 	<artifactId>sandbox</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
-	<name/>
-	<description/>
-	<url/>
+	<version>1.0.0</version>
+	<name>Sandbox</name>
+	<description>A simple sandbox project</description>
+	<url>https://github.com/Klevente04/SandBoxWebApp</url>
 	<licenses>
 		<license/>
 	</licenses>

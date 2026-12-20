@@ -44,7 +44,7 @@ Ha csak használni vagy tesztelni szeretné az alkalmazást fejlesztés nélkül
 2. Nyisson meg egy parancssort (CMD vagy Terminál) abban a mappában, ahova letöltötte.
 3. Futtassa a következő parancsot:
 ```bash   
-java -jar phonebook-0.0.1-SNAPSHOT.jar
+java -jar sandbox-1.0.0.jar
 ```
 4. Nyissa meg a böngészőt, és navigáljon a `http://localhost:8080` címre.
 
