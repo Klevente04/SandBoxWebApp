@@ -37,3 +37,4 @@ node_modules/
 vue-project/node_modules/
 vue-project/dist/
 .env
+src/main/resources/static/
